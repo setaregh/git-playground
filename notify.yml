@@ -1,0 +1,25 @@
+
+name: Notify
+
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send notification
+        env:
+          NOTIFY_WEBHOOK: ${{ secrets.NOTIFY_WEBHOOK }}
+          TEAM_CHANNEL: ${{ vars.TEAM_CHANNEL }}
+          APP_NAME: ${{ vars.APP_NAME }}
+        run: |
+          curl -X POST \
+            -H "Content-Type: application/json" \
+            -d "{\"channel\":\"${TEAM_CHANNEL}\",\"text\":\"Deployment update for ${APP_NAME}\"}" \
+            "$NOTIFY_WEBHOOK" || echo "Notification skipped or failed"
